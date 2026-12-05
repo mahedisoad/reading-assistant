@@ -78,6 +78,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   autoReadAloud: false,
   voices: {},
   theme: 'system',
+  enableEmbeddings: false,
   requestTimeoutMs: 15_000,
   fallback: DEFAULT_FALLBACK_SETTINGS,
 };
@@ -115,6 +116,7 @@ interface LegacySettingsShape {
   autoReadAloud?: boolean;
   voices?: Record<string, string>;
   theme?: ThemeMode;
+  enableEmbeddings?: boolean;
   requestTimeoutMs?: number;
   geminiApiKey?: string;
   geminiModel?: string;
@@ -203,6 +205,7 @@ export function migrateSettings(raw: unknown): UserSettings {
     autoReadAloud: stored.autoReadAloud ?? DEFAULT_SETTINGS.autoReadAloud,
     voices: { ...(stored as { voices?: Record<string, string> }).voices },
     theme: normalizeThemeMode(stored.theme),
+    enableEmbeddings: stored.enableEmbeddings ?? DEFAULT_SETTINGS.enableEmbeddings,
     requestTimeoutMs: stored.requestTimeoutMs ?? DEFAULT_SETTINGS.requestTimeoutMs,
     fallback: {
       enabled: fbStored?.enabled ?? false,

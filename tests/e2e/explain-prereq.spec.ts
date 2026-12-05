@@ -104,7 +104,7 @@ test.describe('Explain Mode Prerequisite Hint', () => {
     // Seed an old-format history entry without markers and verify it still renders
     await panelPage.evaluate(async () => {
       await new Promise<void>((resolve) => {
-        const req = indexedDB.open('reading-assistant-db', 1);
+        const req = indexedDB.open('reading-assistant-db');
         req.onsuccess = () => {
           const db = req.result;
           const tx = db.transaction('history', 'readwrite');

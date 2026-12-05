@@ -41,8 +41,16 @@ export interface UserSettings {
   autoReadAloud?: boolean;
   voices?: Record<string, string>;
   theme?: ThemeMode;
+  enableEmbeddings?: boolean;
   requestTimeoutMs?: number;
   fallback: FallbackSettings;
+}
+
+export interface ConversationMessageSummary {
+  role: 'user' | 'assistant';
+  index: number;
+  text: string;
+  hash: string;
 }
 
 export interface SelectionPayload {
@@ -57,4 +65,8 @@ export interface SelectionPayload {
   latex?: string;
   context?: string;
   userPrompt?: string;
+  conversationId?: string;
+  currentMessageIndex?: number;
+  earlierMessages?: ConversationMessageSummary[];
+  hasUnloadedMessages?: boolean;
 }

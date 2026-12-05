@@ -99,7 +99,7 @@ test.describe('Local History & Saved Terms', () => {
     // Verify in IndexedDB that pageUrl is undefined when storeFullUrl is false
     const storedHistory = await panelPage.evaluate(async () => {
       return await new Promise<Array<{ pageUrl?: string; domain: string }>>((resolve) => {
-        const req = indexedDB.open('reading-assistant-db', 1);
+        const req = indexedDB.open('reading-assistant-db');
         req.onsuccess = () => {
           const db = req.result;
           const tx = db.transaction('history', 'readonly');

@@ -6,7 +6,9 @@ export const chatgptAdapter: PlatformAdapter = {
   matches: (url: string) =>
     url.includes('chatgpt.com') ||
     url.includes('chat.openai.com') ||
-    url.includes('fake-chat.html'),
+    url.includes('fake-chat.html') ||
+    url.includes('long-chat.html') ||
+    url.includes('bangla-chat.html'),
 
   getMessages: (): ChatMessage[] => {
     try {

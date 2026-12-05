@@ -13,14 +13,17 @@ export const SELECTORS = {
     sidebarContainer: 'bard-sidenav, side-navigation-content',
   },
   claude: {
-    message: '',
-    sidebarToggle: '',
-    sidebarContainer: '',
+    message:
+      '[data-testid="user-message"], [data-testid="assistant-message"], .font-claude-message',
+    userSelector: '[data-testid="user-message"]',
+    sidebarToggle: 'button[aria-label*="sidebar" i], button[data-testid="sidebar-toggle"]',
+    sidebarContainer: 'nav[aria-label*="chat" i], aside',
   },
   deepseek: {
-    message: '',
-    sidebarToggle: '',
-    sidebarContainer: '',
+    message: '.ds-message, [data-role="user"], [data-role="assistant"]',
+    userSelector: '[data-role="user"]',
+    sidebarToggle: 'button[aria-label*="sidebar" i]',
+    sidebarContainer: 'aside, nav',
   },
   detection: {
     codeBlock: 'pre, code, [data-testid="code-block"], .code-block, code-block',

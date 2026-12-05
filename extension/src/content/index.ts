@@ -2,6 +2,8 @@ import type { RuntimeMessage } from '../shared/messages';
 import { getSystemPrefersDark, normalizeThemeMode, resolveTheme } from '../shared/theme';
 import type { ActionMode, ThemeMode } from '../shared/types';
 import { chatgptAdapter } from './adapters/chatgpt';
+import { claudeAdapter } from './adapters/claude';
+import { deepseekAdapter } from './adapters/deepseek';
 import { geminiAdapter } from './adapters/gemini';
 import type { PlatformAdapter, RestoreSidebar } from './adapters/types';
 import { extractContext } from './extractor';
@@ -14,6 +16,8 @@ const SCROLL_HIDE_THRESHOLD_PX = 24;
 const ADAPTERS: ReadonlyArray<{ name: string; adapter: PlatformAdapter }> = [
   { name: 'chatgpt', adapter: chatgptAdapter },
   { name: 'gemini', adapter: geminiAdapter },
+  { name: 'claude', adapter: claudeAdapter },
+  { name: 'deepseek', adapter: deepseekAdapter },
 ];
 
 let debounceTimer: number | undefined;
@@ -77,6 +81,10 @@ const menu = new FloatingMenu({
           latex: extracted.latex,
           context: extracted.context,
           userPrompt: extracted.userPrompt,
+          conversationId: extracted.conversationId,
+          currentMessageIndex: extracted.currentMessageIndex,
+          earlierMessages: extracted.earlierMessages,
+          hasUnloadedMessages: extracted.hasUnloadedMessages,
         },
       };
 

@@ -30,7 +30,10 @@ QUESTION: {question}
 Answer the question about the selected text using the context. Reply in the language of the question unless the user chose another output language.
 
 ## Follow-up
-Keep the previous turns as messages; keep CONTEXT only in the first turn; same 70-word limit.
+Keep the previous turns as messages; keep CONTEXT only in the first turn; same word limit.
+
+## Earlier conversation retrieval (Explain and Ask)
+When earlier conversation messages are included in CONTEXT, add: "Use earlier conversation messages only if they help explain the selected text in this context; do not invent facts."
 
 ## Call settings
 max_tokens: 130 (`MEANING_MAX_TOKENS`, ~80 words) for Meaning, 225 (`EXPLAIN_MAX_TOKENS`, ~140 words total with optional `[BACKGROUND]` + `[EXPLAIN]` markers) for Explain (text), 350 (`CODE_FORMULA_MAX_TOKENS`, ~220 words, `[SUMMARY]`/`[STEPS]`/`[NOTE]` for code and `[SUMMARY]`/`[SYMBOLS]`/`[STEPS]` for formula) for Explain (code/formula), and 200 (`ASK_MAX_TOKENS`, ~120 words) for Ask/follow-up (Ollama: `num_predict`), temperature: 0.3, stream: true

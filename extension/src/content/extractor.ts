@@ -1,4 +1,5 @@
-import type { SelectionKind } from '../shared/types';
+import { deriveConversationId, hashStringFnv1a } from '../retrieval/chunk';
+import type { ConversationMessageSummary, SelectionKind } from '../shared/types';
 import { SELECTORS } from './adapters/selectors';
 import type { PlatformAdapter } from './adapters/types';
 
@@ -16,6 +17,10 @@ export interface ExtractedContext {
   codeLanguage?: string;
   latex?: string;
   selectedTextOverride?: string;
+  conversationId?: string;
+  currentMessageIndex?: number;
+  earlierMessages?: ConversationMessageSummary[];
+  hasUnloadedMessages?: boolean;
 }
 
 export interface DetectedSelection {
@@ -284,6 +289,10 @@ export function extractContext(
   let adapterContext: string | undefined;
   let userPrompt: string | undefined;
   let source = 'generic';
+  let conversationId: string | undefined;
+  let currentMessageIndex: number | undefined;
+  let earlierMessages: ConversationMessageSummary[] | undefined;
+  let hasUnloadedMessages: boolean | undefined;
 
   if (selection && selection.rangeCount > 0) {
     const selectedText = selection.toString().trim();
@@ -303,6 +312,27 @@ export function extractContext(
             ? truncateAroundSelection(current.userPrompt.text, '', MAX_USER_PROMPT_CHARS)
             : undefined;
           source = entry.name;
+          if (current.index > 0) {
+            const allMessages = entry.adapter.getMessages();
+            conversationId = deriveConversationId(url, allMessages[0]?.text);
+            currentMessageIndex = current.index;
+            earlierMessages = allMessages.slice(0, current.index).map((m, idx) => ({
+              role: m.role,
+              index: idx,
+              text: m.text,
+              hash: hashStringFnv1a(`${m.role}:${m.text}`),
+            }));
+            const firstEl = allMessages[0]?.el;
+            if (firstEl && typeof document !== 'undefined') {
+              const hasTopSentinel = Boolean(
+                document.querySelector('[data-virtualized="true"], [data-testid*="load-more"]'),
+              );
+              const firstAttrIdx = Number(firstEl.getAttribute('data-message-index') ?? '0');
+              if (hasTopSentinel || firstAttrIdx > 0) {
+                hasUnloadedMessages = true;
+              }
+            }
+          }
           break;
         }
       } catch {
@@ -325,6 +355,10 @@ export function extractContext(
       source,
       kind: 'code',
       codeLanguage: detected.codeLanguage,
+      conversationId,
+      currentMessageIndex,
+      earlierMessages,
+      hasUnloadedMessages,
     };
   }
 
@@ -338,6 +372,10 @@ export function extractContext(
       kind: 'formula',
       latex,
       selectedTextOverride: latex || undefined,
+      conversationId,
+      currentMessageIndex,
+      earlierMessages,
+      hasUnloadedMessages,
     };
   }
 
@@ -346,5 +384,9 @@ export function extractContext(
     userPrompt,
     source,
     kind: 'text',
+    conversationId,
+    currentMessageIndex,
+    earlierMessages,
+    hasUnloadedMessages,
   };
 }

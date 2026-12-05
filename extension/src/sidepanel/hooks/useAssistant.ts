@@ -8,6 +8,9 @@ import {
   getMaxTokensForMode,
 } from '../../llm/prompts';
 import { LLMError, type LLMMessage } from '../../llm/provider';
+import { retrieveConversationContext } from '../../retrieval';
+import type { ScoredChunk } from '../../retrieval/bm25';
+import type { EmbedProgressInfo } from '../../retrieval/embed';
 import { buildAnswerCacheKey, getCachedAnswer, setCachedAnswer } from '../../retrieval/store';
 import { addHistoryEntry, createRecordId, deleteSavedTerm, saveTerm } from '../../shared/db';
 import { PANEL_PORT_NAME, SESSION_STORAGE_KEY, type RuntimeMessage } from '../../shared/messages';
@@ -76,6 +79,13 @@ export function useAssistant(onFocusInput: () => void) {
   const [activeMode, setActiveMode] = useState<ActionMode>('explain');
   const [kindOverride, setKindOverride] = useState<SelectionKind | null>(null);
   const [modesState, dispatch] = useReducer(modeStateReducer, undefined, createInitialModesState);
+  const [retrievedByMode, setRetrievedByMode] = useState<Record<ActionMode, ScoredChunk[]>>({
+    meaning: [],
+    explain: [],
+    ask: [],
+  });
+  const [embedProgress, setEmbedProgress] = useState<EmbedProgressInfo | null>(null);
+  const embedAbortRef = useRef<AbortController | null>(null);
 
   const modesStateRef = useRef<PanelModesState>(modesState);
   modesStateRef.current = modesState;
@@ -93,6 +103,15 @@ export function useAssistant(onFocusInput: () => void) {
       abortMapRef.current[m]?.abort();
       abortMapRef.current[m] = null;
     });
+    embedAbortRef.current?.abort();
+    embedAbortRef.current = null;
+    setEmbedProgress(null);
+  }, []);
+
+  const cancelEmbedding = useCallback(() => {
+    embedAbortRef.current?.abort();
+    embedAbortRef.current = null;
+    setEmbedProgress(null);
   }, []);
 
   const checkConfigured = useCallback((activeSettings: UserSettings): AssistantError | null => {
@@ -114,10 +133,15 @@ export function useAssistant(onFocusInput: () => void) {
       activeSettings: UserSettings,
       targetLanguage: string,
       kindOverrideParam?: SelectionKind | null,
+      skipRetrieval = false,
     ) => {
       abortMapRef.current[mode]?.abort();
       const controller = new AbortController();
       abortMapRef.current[mode] = controller;
+      const embedController = new AbortController();
+      embedAbortRef.current = embedController;
+      const onMainAbort = () => embedController.abort();
+      controller.signal.addEventListener('abort', onMainAbort, { once: true });
 
       dispatch({ type: 'START_MODE', mode });
 
@@ -130,9 +154,30 @@ export function useAssistant(onFocusInput: () => void) {
 
       const kind: SelectionKind = kindOverrideParam ?? targetPayload.kind ?? 'text';
       const isIncognito = Boolean(targetPayload.isIncognito);
-      const contextToSend = activeSettings.shareContext ? (targetPayload.context ?? '') : '';
-      const userPromptToSend = activeSettings.shareContext ? targetPayload.userPrompt : undefined;
-      const system = buildSystemPrompt(targetLanguage, mode, kind);
+      const retrieval = await retrieveConversationContext({
+        queryText: targetPayload.selectedText,
+        currentResponse: targetPayload.context ?? '',
+        userPrompt: targetPayload.userPrompt,
+        mode,
+        shareContext: activeSettings.shareContext,
+        skipRetrieval,
+        enableEmbeddings: activeSettings.enableEmbeddings ?? false,
+        conversationId: targetPayload.conversationId,
+        earlierMessages: targetPayload.earlierMessages,
+        signal: embedController.signal,
+        onEmbedProgress: setEmbedProgress,
+      });
+      setEmbedProgress(null);
+      if (embedAbortRef.current === embedController) {
+        embedAbortRef.current = null;
+      }
+      if (controller.signal.aborted) return;
+
+      setRetrievedByMode((prev) => ({ ...prev, [mode]: retrieval.retrievedChunks }));
+
+      const contextToSend = retrieval.context;
+      const userPromptToSend = retrieval.userPrompt;
+      const system = buildSystemPrompt(targetLanguage, mode, kind, retrieval.usedRetrieval);
       const maxTokens = getMaxTokensForMode(mode, kind);
       const userPromptContent = buildUserPrompt({
         mode,
@@ -153,6 +198,7 @@ export function useAssistant(onFocusInput: () => void) {
             provider: activeSettings.provider,
             model: getMainModelName(activeSettings),
             maxTokens,
+            retrievedChunksHash: retrieval.retrievedChunksHash,
           })
         : null;
 
@@ -285,6 +331,7 @@ export function useAssistant(onFocusInput: () => void) {
       cancelAllRequests();
       askFirstPromptRef.current = '';
       setKindOverride(null);
+      setRetrievedByMode({ meaning: [], explain: [], ask: [] });
       dispatch({ type: 'RESET_ALL', defaultLanguage: currentSettings.outputLanguage });
       setPayload(incoming);
       setActiveMode(incoming.action);
@@ -452,14 +499,42 @@ export function useAssistant(onFocusInput: () => void) {
       const prevTurns = modesStateRef.current.ask.turns;
       dispatch({ type: 'START_ASK_TURN', question });
 
-      const contextToSend = settingsRef.current.shareContext
+      const effectiveKind = kindOverride ?? activePayload.kind ?? 'text';
+      let contextToSend = settingsRef.current.shareContext
         ? (activePayload.context ?? '')
         : '';
-      const userPromptToSend = settingsRef.current.shareContext
+      let userPromptToSend = settingsRef.current.shareContext
         ? activePayload.userPrompt
         : undefined;
+      let usedRetrieval = false;
 
-      const effectiveKind = kindOverride ?? activePayload.kind ?? 'text';
+      if (prevTurns.length === 0) {
+        const embedController = new AbortController();
+        embedAbortRef.current = embedController;
+        controller.signal.addEventListener('abort', () => embedController.abort(), { once: true });
+        const retrieval = await retrieveConversationContext({
+          queryText: `${activePayload.selectedText} ${question}`,
+          currentResponse: activePayload.context ?? '',
+          userPrompt: activePayload.userPrompt,
+          mode: 'ask',
+          shareContext: settingsRef.current.shareContext,
+          enableEmbeddings: settingsRef.current.enableEmbeddings ?? false,
+          conversationId: activePayload.conversationId,
+          earlierMessages: activePayload.earlierMessages,
+          signal: embedController.signal,
+          onEmbedProgress: setEmbedProgress,
+        });
+        setEmbedProgress(null);
+        if (embedAbortRef.current === embedController) {
+          embedAbortRef.current = null;
+        }
+        if (controller.signal.aborted) return;
+        contextToSend = retrieval.context;
+        userPromptToSend = retrieval.userPrompt;
+        usedRetrieval = retrieval.usedRetrieval;
+        setRetrievedByMode((prev) => ({ ...prev, ask: retrieval.retrievedChunks }));
+      }
+
       const messages: LLMMessage[] = [];
       if (prevTurns.length === 0) {
         const firstPrompt = buildUserPrompt({
@@ -487,7 +562,7 @@ export function useAssistant(onFocusInput: () => void) {
         const result = await generateWithFallback({
           settings: settingsRef.current,
           options: {
-            system: buildSystemPrompt(askLanguage, 'ask'),
+            system: buildSystemPrompt(askLanguage, 'ask', effectiveKind, usedRetrieval),
             messages,
             maxTokens: ASK_MAX_TOKENS,
             temperature: DEFAULT_TEMPERATURE,
@@ -654,6 +729,12 @@ export function useAssistant(onFocusInput: () => void) {
     [cancelAllRequests],
   );
 
+  const regenerateWithoutEarlierMessages = useCallback(() => {
+    if (!payload || activeMode === 'ask') return;
+    const targetLang = modesStateRef.current[activeMode].language;
+    void runSingleMode(payload, activeMode, settingsRef.current, targetLang, kindOverride, true);
+  }, [activeMode, kindOverride, payload, runSingleMode]);
+
   const activeSingle = activeMode === 'ask' ? null : modesState[activeMode];
   const askState = modesState.ask;
   const activeLanguage = modesState[activeMode].language;
@@ -681,6 +762,10 @@ export function useAssistant(onFocusInput: () => void) {
     isSaved: Boolean(activeSingle ? activeSingle.savedTermId : askState.savedTermId),
     isLoading: activeSingle ? activeSingle.isLoading : askState.isLoading,
     error: activeSingle ? activeSingle.error : askState.error,
+    retrievedChunks: retrievedByMode[activeMode],
+    embedProgress,
+    cancelEmbedding,
+    regenerateWithoutEarlierMessages,
     selectMode,
     overrideKind,
     updateSettings,

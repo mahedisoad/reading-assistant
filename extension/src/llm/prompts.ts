@@ -9,7 +9,7 @@ import {
   MEANING_MAX_TOKENS,
 } from './config';
 
-export const PROMPT_VERSION = 'v5-code-formula-350';
+export const PROMPT_VERSION = 'v6-retrieval-1500';
 export {
   ASK_MAX_TOKENS,
   CODE_FORMULA_MAX_TOKENS,
@@ -24,9 +24,14 @@ export function buildSystemPrompt(
   outputLanguage: string,
   mode: ActionMode = 'meaning',
   kind: SelectionKind = 'text',
+  hasRetrievedContext = false,
 ): string {
   const lang = outputLanguage.trim() || 'English';
   const wordLimit = getWordLimitForMode(mode, kind);
+  const retrievalRule =
+    hasRetrievedContext && (mode === 'explain' || mode === 'ask')
+      ? ' Use earlier conversation messages only if they help explain the selected text in this context; do not invent facts.'
+      : '';
   return (
     `You are a reading assistant inside a browser extension. ` +
     `The user selected some text while reading and wants help understanding it. ` +
@@ -34,7 +39,8 @@ export function buildSystemPrompt(
     `Answer in ${lang}. Be short: maximum ${wordLimit} words, always finish your last sentence. ` +
     `If the output language is not English, write shorter: use about 60% of the word limit. ` +
     `No greetings, no preamble, no markdown headings. ` +
-    `If the context does not contain enough information, answer from general knowledge and do not invent facts from the context.`
+    `If the context does not contain enough information, answer from general knowledge and do not invent facts from the context.` +
+    retrievalRule
   );
 }
 

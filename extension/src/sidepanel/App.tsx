@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { EMBED_APPROX_SIZE_MB } from '../retrieval/embed';
 import { isMainProviderConfigured } from '../shared/storage';
 import type { ActionMode, SelectionKind } from '../shared/types';
 import { ExplainResult } from './components/ExplainResult';
@@ -52,6 +53,10 @@ export default function App() {
     isSaved,
     isLoading,
     error,
+    retrievedChunks,
+    embedProgress,
+    cancelEmbedding,
+    regenerateWithoutEarlierMessages,
     selectMode,
     overrideKind,
     updateSettings,
@@ -492,6 +497,40 @@ export default function App() {
                               </p>
                             )}
                             <p>{payload.context || 'No surrounding context extracted.'}</p>
+                            {retrievedChunks.length > 0 && (
+                              <div
+                                data-testid="retrieved-chunks-list"
+                                className="mt-2 space-y-1 border-t border-[var(--ra-border-subtle)] pt-1.5"
+                              >
+                                <p className="font-semibold text-[var(--ra-text)]">
+                                  Retrieved earlier messages:
+                                </p>
+                                {retrievedChunks.map((rc) => (
+                                  <div
+                                    key={rc.chunk.id}
+                                    data-testid="retrieved-chunk-item"
+                                    className="rounded border border-[var(--ra-border-subtle)] bg-[var(--ra-surface)] p-1.5"
+                                  >
+                                    <p className="text-[11px] font-medium text-[var(--ra-text)]">
+                                      Message {rc.chunk.messageIndex + 1} ({rc.chunk.role}) · score{' '}
+                                      {rc.score.toFixed(2)} ({rc.source})
+                                    </p>
+                                    <p className="line-clamp-2 text-[11px] text-[var(--ra-text-muted)]">
+                                      {rc.chunk.text}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {payload.hasUnloadedMessages && (
+                              <p
+                                data-testid="unloaded-messages-note"
+                                className="mt-1.5 text-[11px] text-[var(--ra-warning-text)]"
+                              >
+                                Some older messages on this page are not loaded in the DOM and could
+                                not be indexed.
+                              </p>
+                            )}
                           </>
                         )}
                       </div>
@@ -560,6 +599,28 @@ export default function App() {
                       Open Settings
                     </button>
                   )}
+                </div>
+              )}
+
+              {embedProgress && (
+                <div
+                  data-testid="embed-progress-banner"
+                  className="mb-2 flex items-center justify-between gap-2 rounded border border-[var(--ra-primary-soft-border)] bg-[var(--ra-primary-soft)] p-2 text-xs text-[var(--ra-primary-soft-text)]"
+                >
+                  <span>
+                    Preparing search model (one time, about {EMBED_APPROX_SIZE_MB} MB)
+                    {typeof embedProgress.progress === 'number'
+                      ? ` — ${Math.round(embedProgress.progress)}%`
+                      : '...'}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="embed-cancel-btn"
+                    onClick={cancelEmbedding}
+                    className="rounded border border-[var(--ra-border)] bg-[var(--ra-surface)] px-2 py-0.5 text-[11px] text-[var(--ra-text-secondary)] hover:bg-[var(--ra-card-muted)]"
+                  >
+                    Cancel
+                  </button>
                 </div>
               )}
 
@@ -649,6 +710,24 @@ export default function App() {
                       >
                         {isSaved ? '★ Saved' : '☆ Save'}
                       </button>
+                    </div>
+                  )}
+                  {retrievedChunks.length > 0 && (
+                    <div
+                      data-testid="retrieved-badge"
+                      className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--ra-border-subtle)] bg-[var(--ra-card-muted)] px-2 py-1.5 text-xs text-[var(--ra-text-secondary)]"
+                    >
+                      <span>Retrieved from earlier messages</span>
+                      {activeMode !== 'ask' && (
+                        <button
+                          type="button"
+                          data-testid="skip-retrieval-btn"
+                          onClick={regenerateWithoutEarlierMessages}
+                          className="text-[11px] font-medium text-[var(--ra-link)] hover:underline"
+                        >
+                          Don&apos;t use earlier messages for this answer
+                        </button>
+                      )}
                     </div>
                   )}
                   {fallbackLabel && (

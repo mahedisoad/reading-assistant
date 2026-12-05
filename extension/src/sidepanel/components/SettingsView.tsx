@@ -478,6 +478,21 @@ export function SettingsView({ settings, onSave, onClose }: SettingsViewProps) {
         />
       </label>
 
+      <label className="flex items-center justify-between gap-2 rounded-md border border-[var(--ra-border-subtle)] bg-[var(--ra-surface)] p-2.5">
+        <span className="text-xs font-medium text-[var(--ra-text-secondary)]">
+          Search older messages with AI embeddings (downloads a small model)
+        </span>
+        <input
+          type="checkbox"
+          data-testid="settings-enable-embeddings"
+          checked={draft.enableEmbeddings ?? false}
+          onChange={(e) =>
+            updateDraft((prev) => ({ ...prev, enableEmbeddings: e.target.checked }))
+          }
+          className="h-4 w-4 rounded border-[var(--ra-border)]"
+        />
+      </label>
+
       <div className="space-y-2 rounded-lg border border-[var(--ra-border-subtle)] bg-[var(--ra-surface)] p-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--ra-text-muted)]">
           History &amp; Privacy

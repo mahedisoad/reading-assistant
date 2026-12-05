@@ -19,6 +19,7 @@ export interface AnswerCacheKeyParams {
   provider: string;
   model: string;
   maxTokens?: number;
+  retrievedChunksHash?: string;
 }
 
 function fnv1aHex(input: string): string {
@@ -39,6 +40,7 @@ export async function buildAnswerCacheKey(params: AnswerCacheKeyParams): Promise
     kind,
     params.selectedText,
     params.context,
+    params.retrievedChunksHash ?? '',
     params.mode,
     params.language,
     params.provider,

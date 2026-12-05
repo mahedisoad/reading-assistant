@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Long Chat Fixture</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 780px;
+        margin: 24px auto;
+        padding: 0 16px;
+        line-height: 1.6;
+      }
+      [data-message-author-role] {
+        margin: 12px 0;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+      }
+      [data-message-author-role="user"] {
+        background: #eff6ff;
+      }
+      [data-message-author-role="assistant"] {
+        background: #f8fafc;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="chat-log"></main>
+    <script>
+      const log = document.getElementById('chat-log');
+      const count = new URLSearchParams(window.location.search).get('count')
+        ? Number(new URLSearchParams(window.location.search).get('count'))
+        : 62;
+
+      for (let i = 0; i < count; i += 1) {
+        const role = i % 2 === 0 ? 'user' : 'assistant';
+        const div = document.createElement('div');
+        div.setAttribute('data-message-author-role', role);
+        div.id = `msg-${i}`;
+
+        if (i === 2) {
+          div.textContent = 'Can you explain what Catastrophic Forgetting means in continual learning?';
+        } else if (i === 3) {
+          div.textContent =
+            'Catastrophic Forgetting is a phenomenon in artificial neural networks where learning a new task causes the model to abruptly lose previously acquired knowledge. It happens because gradient updates overwrite shared weights that were important for earlier tasks. Mitigation methods include Elastic Weight Consolidation, replay buffers, and parameter isolation.';
+        } else if (i === 50) {
+          div.textContent = 'How should we schedule the training pipeline for our final deployment?';
+        } else if (i === 51) {
+          div.textContent =
+            'For the final deployment pipeline, keep validation checkpoints after every epoch, record throughput across worker nodes, and monitor loss stability across batches before promoting weights to staging. Gradient Clipping is a technique that caps the norm of gradients during backpropagation to prevent exploding updates. You should also evaluate retention metrics carefully because Catastrophic Forgetting remains an open risk during sequential fine-tuning on heterogeneous domain datasets in production environments where multiple models share downstream evaluation pipelines, shadow traffic benchmarks, and automated regression suites.';
+        } else if (role === 'user') {
+          div.textContent = `User turn ${i + 1}: Let us review step ${i + 1} of the distributed training configuration and throughput metrics.`;
+        } else {
+          div.textContent = `Assistant turn ${i + 1}: In step ${i + 1}, batch normalization, learning rate warmup, and mixed precision help stabilize optimization across multi-GPU workers without changing the objective function.`;
+        }
+
+        log.appendChild(div);
+      }
+    </script>
+  </body>
+</html>

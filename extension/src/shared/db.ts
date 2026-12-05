@@ -3,7 +3,7 @@ import { searchRecords } from './search';
 import type { ActionMode, SelectionKind } from './types';
 
 export const APP_DB_NAME = 'reading-assistant-db';
-export const APP_DB_VERSION = 1;
+export const APP_DB_VERSION = 2;
 
 export interface HistoryEntry {
   id: string;
@@ -47,6 +47,15 @@ export interface CachedAnswerEntry {
   createdAt: number;
 }
 
+export interface ChunkVectorEntry {
+  id: string;
+  conversationId: string;
+  messageHash: string;
+  chunkIndex: number;
+  vector: number[];
+  updatedAt: number;
+}
+
 interface ReadingAssistantDB extends DBSchema {
   history: {
     key: string;
@@ -68,6 +77,13 @@ interface ReadingAssistantDB extends DBSchema {
   cache: {
     key: string;
     value: CachedAnswerEntry;
+  };
+  chunkVectors: {
+    key: string;
+    value: ChunkVectorEntry;
+    indexes: {
+      conversationId: string;
+    };
   };
 }
 
@@ -115,6 +131,10 @@ export async function openAppDb(): Promise<IDBPDatabase<ReadingAssistantDB> | nu
         }
         if (!db.objectStoreNames.contains('cache')) {
           db.createObjectStore('cache', { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains('chunkVectors')) {
+          const vecStore = db.createObjectStore('chunkVectors', { keyPath: 'id' });
+          vecStore.createIndex('conversationId', 'conversationId');
         }
       },
     });
@@ -290,6 +310,26 @@ export async function clearCacheStore(): Promise<void> {
     await db.clear('cache');
   } catch {
     // Ignore clear errors.
+  }
+}
+
+export async function getChunkVector(id: string): Promise<ChunkVectorEntry | undefined> {
+  try {
+    const db = await openAppDb();
+    if (!db) return undefined;
+    return await db.get('chunkVectors', id);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function putChunkVector(entry: ChunkVectorEntry): Promise<void> {
+  try {
+    const db = await openAppDb();
+    if (!db) return;
+    await db.put('chunkVectors', entry);
+  } catch {
+    // Ignore storage errors.
   }
 }
 
