@@ -233,3 +233,7 @@ Contributions are welcome via issues and pull requests. Please run `npm run veri
 Licensed under the [MIT License](LICENSE). Built with React, TypeScript, Vite, Tailwind CSS, KaTeX, and `idb`.
 
 Built for `<competition name>`.
+## 📫 Connect with Me
+
+- 💼 LinkedIn: https://www.linkedin.com/in/s-m-mahedi/
+- 📧 Email: smsoad007@gmail.com
