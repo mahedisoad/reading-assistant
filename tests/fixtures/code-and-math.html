@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Code and Math Fixture</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 760px;
+        margin: 32px auto;
+        line-height: 1.6;
+        padding: 0 16px;
+      }
+      pre {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 12px;
+        border-radius: 8px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <article>
+      <h1>Algorithms and Formulas</h1>
+      <p id="plain-text">
+        Gradient descent updates model parameters iteratively. It scales well to large datasets.
+        Wait for convergence before stopping!
+      </p>
+
+      <pre id="python-block"><code class="language-python">def softmax(logits):
+    exp_vals = [math.exp(x) for x in logits]
+    total = sum(exp_vals)
+    return [v / total for v in exp_vals]</code></pre>
+
+      <p id="katex-para">
+        The standard normal density is
+        <span class="katex" id="katex-formula">
+          <span class="katex-mathml">
+            <math xmlns="http://www.w3.org/1998/Math/MathML">
+              <semantics>
+                <mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow>
+                <annotation encoding="application/x-tex">\frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{x^2}{2\sigma^2}}</annotation>
+              </semantics>
+            </math>
+          </span>
+          <span class="katex-html" aria-hidden="true">garbled katex glyphs</span>
+        </span>
+        around zero.
+      </p>
+
+      <p id="mathml-para">
+        Inline MathML:
+        <math id="mathml-formula" xmlns="http://www.w3.org/1998/Math/MathML">
+          <mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>
+        </math>
+      </p>
+
+      <p id="wiki-math-para">
+        Mass-energy equivalence:
+        <span class="mwe-math-element" id="wiki-math">
+          <img class="mwe-math-fallback-image-inline" alt="E = mc^2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+        </span>
+      </p>
+    </article>
+  </body>
+</html>

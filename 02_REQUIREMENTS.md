@@ -6,7 +6,7 @@
 - M3. Meaning: returns part of speech, short definition, 1-3 synonyms, and the sense used in this context. Language = user's chosen language.
 - M4. Explain: short context-aware explanation. Format: definition line + "In this context:" line.
 - M5. Ask: user types a question about the selected text; answer uses the same context.
-- M6. HARD LIMIT: every generated answer is max 100 tokens (set max_tokens=100 AND instruct the model to stay within ~70 words). Never cut mid-sentence: instruct the model to finish within the limit.
+- M6. HARD LIMIT: Meaning answers are max 130 tokens (~80 words), Explain answers are max 225 tokens (~140 words total including up to 2 short prerequisite lines), Explain for code/formula is max 350 tokens (`CODE_FORMULA_MAX_TOKENS=350`, ~220 words), and Ask/follow-up answers are max 200 tokens (~120 words). Never cut mid-sentence: instruct the model to finish within the limit (shorter for non-English languages).
 - M7. Side panel also has a text input where the user can type any word/sentence/concept (without selecting) and choose Meaning / Explain / Ask.
 - M8. Follow-up questions in the panel (conversation kept in panel state, same context).
 - M9. Any language: output language selector (default stored in settings), input can be any language, answer in the language the user chose; if the user types a question in another language, reply in that language.

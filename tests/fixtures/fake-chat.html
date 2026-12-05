@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fake AI Chat</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        display: flex;
+        min-height: 100vh;
+      }
+      aside {
+        width: 240px;
+        background: #f3f4f6;
+        padding: 16px;
+        border-right: 1px solid #e5e7eb;
+      }
+      aside.collapsed {
+        display: none;
+      }
+      main {
+        flex: 1;
+        padding: 24px;
+        max-width: 760px;
+      }
+      .msg {
+        margin-bottom: 16px;
+        padding: 12px 16px;
+        border-radius: 8px;
+      }
+      [data-message-author-role='user'] {
+        background: #eff6ff;
+      }
+      [data-message-author-role='assistant'] {
+        background: #f9fafb;
+      }
+    </style>
+  </head>
+  <body>
+    <aside id="chat-sidebar" aria-expanded="true">
+      <p>Chat History</p>
+      <ul>
+        <li>Transformers explained</li>
+        <li>Attention mechanisms</li>
+      </ul>
+    </aside>
+    <main>
+      <button id="sidebar-toggle" aria-label="Toggle sidebar" type="button">Toggle Sidebar</button>
+      <div class="msg" data-message-author-role="user">
+        Why do large language models use attention?
+      </div>
+      <div class="msg" data-message-author-role="assistant">
+        <p>
+          In modern sequence modeling, the <strong>Transformer</strong> architecture replaces
+          recurrent layers with self-attention so every token can attend to every other token in
+          parallel.
+        </p>
+        <p>
+          This mechanism computes compatibility scores between queries and keys, producing weighted
+          value representations that capture long-range dependencies across the entire context
+          window without vanishing gradients.
+        </p>
+      </div>
+    </main>
+    <script>
+      const sidebar = document.getElementById('chat-sidebar');
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      toggleBtn.addEventListener('click', () => {
+        const collapsed = sidebar.classList.toggle('collapsed');
+        sidebar.setAttribute('aria-expanded', String(!collapsed));
+      });
+    </script>
+  </body>
+</html>
+

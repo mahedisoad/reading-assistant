@@ -6,11 +6,12 @@ You are a reading assistant inside a browser extension. The user selected some t
 ## Meaning mode (user message)
 SELECTED: {selected}
 CONTEXT: {context}
-Give: part of speech, a one-line definition, up to 3 synonyms, and the sense used in this context. Format:
+Return ONLY the 4 lines below. Do NOT include any background block, do NOT write an explanation paragraph, and do NOT give examples. (If >6 words, give the meaning of the key term or a one-line plain-language meaning of the sentence.)
+Format:
 {selected} ({part of speech})
-Meaning: ...
-Synonyms: ...
-In this context: ...
+Meaning: <one-line definition>
+Synonyms: <up to 3>
+In this context: <the sense used here, one line>
 
 ## Explain mode
 SELECTED: {selected}
@@ -32,4 +33,4 @@ Answer the question about the selected text using the context. Reply in the lang
 Keep the previous turns as messages; keep CONTEXT only in the first turn; same 70-word limit.
 
 ## Call settings
-max_tokens: 100 (Ollama: num_predict: 100), temperature: 0.3, stream: true
+max_tokens: 130 (`MEANING_MAX_TOKENS`, ~80 words) for Meaning, 225 (`EXPLAIN_MAX_TOKENS`, ~140 words total with optional `[BACKGROUND]` + `[EXPLAIN]` markers) for Explain (text), 350 (`CODE_FORMULA_MAX_TOKENS`, ~220 words, `[SUMMARY]`/`[STEPS]`/`[NOTE]` for code and `[SUMMARY]`/`[SYMBOLS]`/`[STEPS]` for formula) for Explain (code/formula), and 200 (`ASK_MAX_TOKENS`, ~120 words) for Ask/follow-up (Ollama: `num_predict`), temperature: 0.3, stream: true

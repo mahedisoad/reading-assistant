@@ -5,7 +5,7 @@ Read 01_PROJECT_BRIEF.md, 02_REQUIREMENTS.md, 03_UI_SPEC.md, 04_ARCHITECTURE.md,
 ## Hard rules
 1. NEVER modify the host page content, layout, or scroll position. Our only injection is the floating menu in a Shadow DOM. No inline tooltips, no highlight wrappers around page text.
 2. No always-visible sidebar. The side panel opens only after the user picks Meaning / Explain / Ask (or via toolbar icon / shortcut).
-3. Every LLM answer must use max_tokens = 100 and the prompts in 07_PROMPTS.md.
+3. Every LLM answer must use the mode token limits (Meaning: 130, Explain: 225, Explain code/formula: 350, Ask/follow-up: 200) and the prompts in 07_PROMPTS.md.
 4. Any language must work for input and output. Never hardcode English/Bangla only. Use dir="auto" for answers.
 5. Privacy: send only the selected text and minimal context. Respect the "share context" toggle. Never log text or API keys. No analytics, no remote servers in MVP.
 6. Platform adapters are isolated, selector strings live in selectors.ts only, and every adapter falls back to the generic extractor on failure. Never throw into the host page.

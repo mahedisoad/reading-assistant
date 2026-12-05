@@ -10,4 +10,3 @@ export const genericAdapter: PlatformAdapter = {
   }),
   collapseSidebar: (): RestoreSidebar | null => null,
 };
-

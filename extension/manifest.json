@@ -3,6 +3,7 @@
   "name": "Reading Assistant",
   "version": "0.1.0",
   "description": "Context-aware reading assistant for AI chats, papers, PDFs, and articles.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqpV8yc8VKIwvG01ndteEIrHYW9KA5v4vVnkfRVk0F1h8mQxVzhdufrLjV4A63rfj/lJK3pJvqFf0gJYidztiAajY5sgPOQEGsILqIqaJ3KAE8U2QGG+vdFwEs095+BCgO0CTN6xQXpp668jf41GdKQlB4paB32Zp1SCmMgQGnrJ0YBJ/aZJhbbQhlOYd7UbRI8zVSnVKDqT+tAW78hV/N1nZe+oQrrFcQNrKRX5SZeSQt5Faxal8TQ5aL2I7dkz0mQLSzD+9rb2wsTZ8aKqLi6lYQOYir9yRhOVzC6EC8q4fhO+LqO898oQK/T2Plhum4HuAfmDCjDmgugrYjbpssQIDAQAB",
   "permissions": [
     "sidePanel",
     "storage",
@@ -11,7 +12,9 @@
   ],
   "host_permissions": [
     "http://localhost:11434/*",
-    "https://generativelanguage.googleapis.com/*"
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*"
   ],
   "action": {
     "default_title": "Open Reading Assistant"
@@ -25,9 +28,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["src/content/index.ts"]
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/content/index.ts"
+      ]
     }
   ]
 }
-

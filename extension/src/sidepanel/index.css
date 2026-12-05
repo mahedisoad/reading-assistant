@@ -1,2 +1,143 @@
 @import "tailwindcss";
+@import "katex/dist/katex.min.css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --ra-bg: #f8fafc;
+  --ra-surface: #ffffff;
+  --ra-card: #ffffff;
+  --ra-card-muted: #f1f5f9;
+  --ra-border: #cbd5e1;
+  --ra-border-subtle: #e2e8f0;
+  --ra-text: #0f172a;
+  --ra-text-secondary: #334155;
+  --ra-text-muted: #475569;
+  --ra-primary: #2563eb;
+  --ra-primary-hover: #1d4ed8;
+  --ra-primary-text: #ffffff;
+  --ra-primary-soft: #eff6ff;
+  --ra-primary-soft-border: #bfdbfe;
+  --ra-primary-soft-text: #1e40af;
+  --ra-link: #1d4ed8;
+  --ra-error-bg: #fef2f2;
+  --ra-error-border: #fecaca;
+  --ra-error-text: #991b1b;
+  --ra-error-strong: #b91c1c;
+  --ra-success-bg: #f0fdf4;
+  --ra-success-border: #bbf7d0;
+  --ra-success-text: #166534;
+  --ra-warning-bg: #fffbeb;
+  --ra-warning-border: #fde68a;
+  --ra-warning-text: #92400e;
+  --ra-bg-card-bg: #eef2ff;
+  --ra-bg-card-border: #c7d2fe;
+  --ra-bg-card-title: #3730a3;
+  --ra-bg-card-text: #1e1b4b;
+  --ra-input-bg: #ffffff;
+  --ra-input-disabled-bg: #f1f5f9;
+  --ra-code-bg: #f1f5f9;
+  --ra-code-text: #0f172a;
+  --ra-highlight-bg: #fde68a;
+  --ra-highlight-text: #0f172a;
+  --ra-focus: #2563eb;
+  --ra-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --ra-scrollbar-track: #f1f5f9;
+  --ra-scrollbar-thumb: #94a3b8;
+  --ra-scrollbar-thumb-hover: #64748b;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ra-bg: #0f172a;
+  --ra-surface: #1e293b;
+  --ra-card: #1e293b;
+  --ra-card-muted: #172033;
+  --ra-border: #334155;
+  --ra-border-subtle: #293548;
+  --ra-text: #f8fafc;
+  --ra-text-secondary: #e2e8f0;
+  --ra-text-muted: #94a3b8;
+  --ra-primary: #2563eb;
+  --ra-primary-hover: #1d4ed8;
+  --ra-primary-text: #ffffff;
+  --ra-primary-soft: #172554;
+  --ra-primary-soft-border: #1e40af;
+  --ra-primary-soft-text: #bfdbfe;
+  --ra-link: #93c5fd;
+  --ra-error-bg: #450a0a;
+  --ra-error-border: #991b1b;
+  --ra-error-text: #fecaca;
+  --ra-error-strong: #fca5a5;
+  --ra-success-bg: #052e16;
+  --ra-success-border: #166534;
+  --ra-success-text: #bbf7d0;
+  --ra-warning-bg: #451a03;
+  --ra-warning-border: #92400e;
+  --ra-warning-text: #fde68a;
+  --ra-bg-card-bg: #1e1b4b;
+  --ra-bg-card-border: #3730a3;
+  --ra-bg-card-title: #c7d2fe;
+  --ra-bg-card-text: #e0e7ff;
+  --ra-input-bg: #0f172a;
+  --ra-input-disabled-bg: #1e293b;
+  --ra-code-bg: #0b1120;
+  --ra-code-text: #e2e8f0;
+  --ra-highlight-bg: #92400e;
+  --ra-highlight-text: #fef3c7;
+  --ra-focus: #60a5fa;
+  --ra-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --ra-scrollbar-track: #0f172a;
+  --ra-scrollbar-thumb: #475569;
+  --ra-scrollbar-thumb-hover: #64748b;
+}
+
+html,
+body {
+  background-color: var(--ra-bg);
+  color: var(--ra-text);
+  scrollbar-color: var(--ra-scrollbar-thumb) var(--ra-scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ra-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ra-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ra-scrollbar-thumb-hover);
+}
+
+::placeholder {
+  color: var(--ra-text-muted);
+  opacity: 1;
+}
+
+.katex {
+  color: var(--ra-text);
+}
+
+.ra-theme-transition {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ra-theme-transition {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+}
+
+:where(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--ra-focus);
+  outline-offset: 1px;
+}
