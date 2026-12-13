@@ -3,6 +3,7 @@ import {
   SESSION_STORAGE_KEY,
   type RuntimeMessage,
 } from '../shared/messages';
+import { enableTabBypass, initPdfRedirect } from './pdf-redirect';
 
 let lastSourceTabId: number | null = null;
 let activePanelCount = 0;
@@ -34,6 +35,8 @@ chrome.sidePanel
   .catch((error: unknown) => {
     console.warn('[RA] setPanelBehavior warning:', error);
   });
+
+initPdfRedirect();
 
 chrome.action.onClicked.addListener((tab) => {
   if (tab.id !== undefined) {
@@ -99,6 +102,19 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, sender, sendRespo
       });
 
     return true;
+  }
+
+  if (message.type === 'OPEN_ORIGINAL_PDF') {
+    const tabId = sender.tab?.id;
+    if (tabId !== undefined) {
+      void enableTabBypass(tabId, message.url)
+        .then(() => chrome.tabs.update(tabId, { url: message.url }))
+        .then(() => sendResponse({ ok: true }))
+        .catch(() => sendResponse({ ok: false }));
+      return true;
+    }
+    sendResponse({ ok: false });
+    return false;
   }
 
   return false;

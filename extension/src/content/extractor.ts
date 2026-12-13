@@ -1,5 +1,6 @@
 import { deriveConversationId, hashStringFnv1a } from '../retrieval/chunk';
 import type { ConversationMessageSummary, SelectionKind } from '../shared/types';
+import { extractPdfContext, isPdfSelection } from './adapters/pdf';
 import { SELECTORS } from './adapters/selectors';
 import type { PlatformAdapter } from './adapters/types';
 
@@ -17,6 +18,7 @@ export interface ExtractedContext {
   codeLanguage?: string;
   latex?: string;
   selectedTextOverride?: string;
+  pageNumber?: number;
   conversationId?: string;
   currentMessageIndex?: number;
   earlierMessages?: ConversationMessageSummary[];
@@ -284,8 +286,52 @@ export function extractContext(
   selection: Selection | null,
   url: string,
   adapters: ReadonlyArray<{ name: string; adapter: PlatformAdapter }>,
+  options?: { pdfTitle?: string },
 ): ExtractedContext {
   const detected = detectSelectionKind(selection);
+
+  if (isPdfSelection(selection)) {
+    const pdfExtracted = extractPdfContext(selection, options?.pdfTitle);
+    if (pdfExtracted) {
+      if (detected.kind === 'formula') {
+        const latex = detected.latex ?? pdfExtracted.selectedTextClean;
+        return {
+          context: [latex ? `Formula (LaTeX): ${latex}` : '', pdfExtracted.context]
+            .filter(Boolean)
+            .join('\n\n'),
+          source: 'pdf',
+          kind: 'formula',
+          latex,
+          selectedTextOverride: pdfExtracted.selectedTextClean || undefined,
+          pageNumber: pdfExtracted.pageNumber,
+        };
+      }
+      if (detected.kind === 'code') {
+        return {
+          context: [
+            detected.codeLanguage ? `Code language: ${detected.codeLanguage}` : '',
+            detected.codeBlock ? `Code block:\n${detected.codeBlock}` : '',
+            pdfExtracted.context,
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
+          source: 'pdf',
+          kind: 'code',
+          codeLanguage: detected.codeLanguage,
+          selectedTextOverride: pdfExtracted.selectedTextClean || undefined,
+          pageNumber: pdfExtracted.pageNumber,
+        };
+      }
+      return {
+        context: pdfExtracted.context,
+        source: 'pdf',
+        kind: 'text',
+        selectedTextOverride: pdfExtracted.selectedTextClean || undefined,
+        pageNumber: pdfExtracted.pageNumber,
+      };
+    }
+  }
+
   let adapterContext: string | undefined;
   let userPrompt: string | undefined;
   let source = 'generic';

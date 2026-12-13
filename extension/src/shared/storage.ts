@@ -79,6 +79,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   voices: {},
   theme: 'system',
   enableEmbeddings: false,
+  openPdfsInViewer: true,
   requestTimeoutMs: 15_000,
   fallback: DEFAULT_FALLBACK_SETTINGS,
 };
@@ -117,6 +118,7 @@ interface LegacySettingsShape {
   voices?: Record<string, string>;
   theme?: ThemeMode;
   enableEmbeddings?: boolean;
+  openPdfsInViewer?: boolean;
   requestTimeoutMs?: number;
   geminiApiKey?: string;
   geminiModel?: string;
@@ -206,6 +208,7 @@ export function migrateSettings(raw: unknown): UserSettings {
     voices: { ...(stored as { voices?: Record<string, string> }).voices },
     theme: normalizeThemeMode(stored.theme),
     enableEmbeddings: stored.enableEmbeddings ?? DEFAULT_SETTINGS.enableEmbeddings,
+    openPdfsInViewer: stored.openPdfsInViewer ?? DEFAULT_SETTINGS.openPdfsInViewer,
     requestTimeoutMs: stored.requestTimeoutMs ?? DEFAULT_SETTINGS.requestTimeoutMs,
     fallback: {
       enabled: fbStored?.enabled ?? false,

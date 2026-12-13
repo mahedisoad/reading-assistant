@@ -2,7 +2,7 @@
 
 **Understand anything without leaving what you're reading.**
 
-![Version](https://img.shields.io/badge/version-v0.1.0-blue)
+![Version](https://img.shields.io/badge/version-v0.2.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Reading Assistant is a lightweight Chrome extension that explains words, sentences, code snippets, and math formulas in a clean side panel using the surrounding page context—without modifying the page you are reading.
@@ -48,7 +48,8 @@ Reading Assistant keeps you focused: select any text, pick **Meaning**, **Explai
 
 - **Select Text -> Floating Menu**: Highlight text on any webpage to reveal a minimal **Meaning | Explain | Ask** toolbar in an isolated Shadow DOM (never alters page layout or scroll position).
 - **On-Demand Side Panel**: Opens only when you click an action or the toolbar icon.
-- **Context-Aware Answers**: Extracts nearby paragraphs on normal websites and conversation context on AI chat pages (ChatGPT, Gemini).
+- **Context-Aware Answers**: Extracts nearby paragraphs on normal websites, conversation context on AI chat pages (ChatGPT, Gemini), and cleaned page text/page numbers in PDFs.
+- **Built-in PDF Viewer (PDF.js)**: Automatically opens PDFs (including `.pdf` links, `arxiv.org/pdf/...`, and local `file://` PDFs) in a bundled, CSP-safe PDF.js viewer with selectable text, lazy page rendering, zoom, search (`Ctrl+F`), password prompt, and a one-click fallback to Chrome's built-in viewer.
 - **Per-Mode Output Language**: Keep different output languages for Meaning, Explain, and Ask—works with any language (English, Bangla, Hindi, Arabic, Spanish, Japanese, etc.) with automatic `dir="auto"` RTL/LTR support.
 - **"Before You Read This" Background Card**: Explain mode automatically surfaces up to 2 short prerequisite concepts when needed, and hides the card for simple terms.
 - **Code & Formula Explanation**: Automatically detects code blocks (`<pre><code>`) and math formulas (KaTeX, MathJax, MathML, Wikipedia math), renders formulas cleanly with bundled KaTeX, and explains code/math step by step.
@@ -65,11 +66,13 @@ Reading Assistant keeps you focused: select any text, pick **Meaning**, **Explai
 **Works on:**
 - Normal websites, blogs, documentation, and Wikipedia
 - AI chat interfaces with dedicated context adapters: **ChatGPT** (`chatgpt.com`) and **Google Gemini** (`gemini.google.com`)
+- **PDF documents** (direct `.pdf` links, extensionless PDFs like `arxiv.org/pdf/...`, and local `file://` PDFs when enabled) via the bundled PDF.js viewer (can be toggled off in **Settings** → **Open PDFs in Reading Assistant viewer**)
 
-**Does not work on (browser restrictions):**
+**Does not work on (browser restrictions & PDF notes):**
 - Chrome internal pages (`chrome://extensions`, `chrome://settings`, New Tab page)
 - The Chrome Web Store (`chromewebstore.google.com`)
-- Some built-in browser PDF viewers where Chrome restricts content scripts
+- **Scanned / image-only PDFs**: PDFs without an embedded text layer cannot be selected (the viewer displays a notice when detected).
+- **Local `file://` PDFs**: Require enabling **Allow access to file URLs** on the Reading Assistant card in `chrome://extensions` → **Details**.
 
 ---
 
@@ -79,7 +82,7 @@ Reading Assistant keeps you focused: select any text, pick **Meaning**, **Explai
 
 ### Install from Release Zip
 
-1. Open the **Releases** page of this repository and download `reading-assistant-v0.1.0.zip`.
+1. Open the **Releases** page of this repository and download `reading-assistant-v0.2.0.zip`.
 2. **Unzip** the downloaded file into a **permanent folder** on your computer (for example, `Documents/Extensions/reading-assistant`). **Do not delete this folder afterwards**—Chrome loads the extension directly from it.
 3. Open Chrome and go to `chrome://extensions`.
 4. Turn on **Developer mode** using the toggle in the top-right corner.
@@ -165,6 +168,8 @@ Reading Assistant keeps you focused: select any text, pick **Meaning**, **Explai
 | No voice for a language (Read Aloud) | Your OS has no TTS voice installed for that language. Install the language voice in OS settings or click **Read with closest voice**. |
 | Two copies of the extension in `chrome://extensions` | You loaded the extension from a second folder. Remove the duplicate copy so only one remains. |
 | Settings lost after moving/renaming the folder | Moving the folder changes Chrome's unpacked extension path if the `"key"` is missing or a new copy was loaded. Always keep the same folder when updating. |
+| Local `file://` PDF fails to load in viewer | Open `chrome://extensions`, click **Details** on Reading Assistant, and turn on **Allow access to file URLs**. |
+| Protected or cross-origin PDF fails to load | Click **Open in Chrome's built-in viewer** in the PDF toolbar or error card to view the original PDF directly. |
 
 ---
 
@@ -232,7 +237,6 @@ Contributions are welcome via issues and pull requests. Please run `npm run veri
 
 Licensed under the [MIT License](LICENSE). Built with React, TypeScript, Vite, Tailwind CSS, KaTeX, and `idb`.
 
-Built for `<competition name>`.
 ## 📫 Connect with Me
 
 - 💼 LinkedIn: https://www.linkedin.com/in/s-m-mahedi/

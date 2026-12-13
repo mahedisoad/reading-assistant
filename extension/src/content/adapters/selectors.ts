@@ -25,6 +25,10 @@ export const SELECTORS = {
     sidebarToggle: 'button[aria-label*="sidebar" i]',
     sidebarContainer: 'aside, nav',
   },
+  pdf: {
+    page: '[data-ra-pdf-page]',
+    textLayer: '.textLayer',
+  },
   detection: {
     codeBlock: 'pre, code, [data-testid="code-block"], .code-block, code-block',
     codeChild: 'code',

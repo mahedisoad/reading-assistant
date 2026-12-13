@@ -14,6 +14,7 @@ import type { EmbedProgressInfo } from '../../retrieval/embed';
 import { buildAnswerCacheKey, getCachedAnswer, setCachedAnswer } from '../../retrieval/store';
 import { addHistoryEntry, createRecordId, deleteSavedTerm, saveTerm } from '../../shared/db';
 import { PANEL_PORT_NAME, SESSION_STORAGE_KEY, type RuntimeMessage } from '../../shared/messages';
+import { formatSourceDomain } from '../../shared/pdf';
 import {
   DEFAULT_SETTINGS,
   getActiveProviderConfig,
@@ -44,14 +45,7 @@ function getMainModelName(settings: UserSettings): string {
 }
 
 function extractDomain(pageUrl: string): string {
-  if (!pageUrl || pageUrl === 'manual-input') {
-    return 'manual-input';
-  }
-  try {
-    return new URL(pageUrl).hostname || 'unknown';
-  } catch {
-    return 'unknown';
-  }
+  return formatSourceDomain(pageUrl);
 }
 
 function toAssistantError(err: unknown): AssistantError {

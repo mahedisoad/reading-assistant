@@ -35,7 +35,10 @@ function startFixtureServer(): Promise<{ server: http.Server; baseUrl: string }>
         return;
       }
 
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      const extName = path.extname(safeName).toLowerCase();
+      const contentType =
+        extName === '.pdf' ? 'application/pdf' : 'text/html; charset=utf-8';
+      res.writeHead(200, { 'Content-Type': contentType });
       fs.createReadStream(filePath).pipe(res);
     });
 

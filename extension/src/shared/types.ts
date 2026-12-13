@@ -42,6 +42,7 @@ export interface UserSettings {
   voices?: Record<string, string>;
   theme?: ThemeMode;
   enableEmbeddings?: boolean;
+  openPdfsInViewer?: boolean;
   requestTimeoutMs?: number;
   fallback: FallbackSettings;
 }

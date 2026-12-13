@@ -102,6 +102,14 @@ test.describe('Light / Dark Theme Toggle & Design Tokens', () => {
     // Click toggle -> switches to dark and persists even when system is light
     await panelDark.getByTestId('theme-toggle').click();
     await expect(panelDark.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect
+      .poll(async () =>
+        sw.evaluate(async () => {
+          const res = await chrome.storage.local.get('settings');
+          return (res.settings as { theme?: string } | undefined)?.theme;
+        }),
+      )
+      .toBe('dark');
     await panelDark.close();
 
     // Reopen panel with system=light -> persisted dark choice wins and ignores system
@@ -109,11 +117,7 @@ test.describe('Light / Dark Theme Toggle & Design Tokens', () => {
     ext.attachPageListeners(panelReopened, 'panel-reopened');
     await panelReopened.emulateMedia({ colorScheme: 'light' });
     await panelReopened.goto(`chrome-extension://${ext.extensionId}/${ext.panelPath}`);
-
-    const reopenedTheme = await panelReopened.evaluate(() =>
-      document.documentElement.getAttribute('data-theme'),
-    );
-    expect(reopenedTheme).toBe('dark');
+    await expect(panelReopened.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     // Verify other settings were preserved
     const storedSettings = await sw.evaluate(async () => {

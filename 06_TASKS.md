@@ -30,7 +30,7 @@
 
 ## Phase 5: Extras
 - [ ] T5.1 Explain sub-modes (simple, beginner, example, one sentence, technical).
-- [ ] T5.2 PDF.js viewer integration.
+- [x] T5.2 PDF.js viewer integration (bundled `pdfjs-dist` viewer, lazy page rendering, PDF context adapter, hybrid DNR + `webNavigation` redirect, tab-scoped bypass, Settings toggle, unit & E2E tests).
 - [ ] T5.3 Answer cache, RTL support, dark mode.
 - [ ] T5.4 DeepSeek adapter.
 

@@ -51,6 +51,15 @@ Adapter.collapseSidebar() clicks the host's own sidebar toggle only if it is cur
 ## Performance
 - Debounce selection (150 ms). Lazy-load embeddings model. Cancel in-flight request when a new selection is made (AbortController). Cache identical (text+context hash+mode+lang).
 
+## PDF Viewer & Automatic Redirect
+- **Viewer page (`extension/src/pdf-viewer/`)**: Bundles `pdfjs-dist` and its local worker with Vite (MV3 CSP-safe, no remote code). Renders pages lazily via `IntersectionObserver` with a real `.textLayer` for selection, zoom/fit-width, `Ctrl+F` search, password prompt, scanned-PDF notice, and light/dark theme sync.
+- **Shared selection flow**: Reuses `selection-controller.ts` (`FloatingMenu` in Shadow DOM) and `adapters/pdf.ts` (cleans hyphenated line breaks, extracts surrounding page text, page number, and PDF title; calls `chrome.sidePanel.open` directly from the user-gesture click handler).
+- **Hybrid redirect (`extension/src/background/pdf-redirect.ts`)**:
+  - `declarativeNetRequest` dynamic rules (`resourceTypes: ["main_frame"]`) instantly redirect `.pdf` URLs and known extensionless routes (`arxiv.org/pdf/*`, `openreview.net/pdf*`, `dl.acm.org/doi/pdf/*`).
+  - `webNavigation.onCommitted` (`frameId === 0`) handles `file://` PDFs and probes suspicious extensionless URLs via `HEAD` (or `Range: bytes=0-0` `GET`), redirecting `Content-Type: application/pdf` while skipping `Content-Disposition: attachment`.
+  - **Bypass & toggle**: "Open in Chrome's built-in viewer" sets a tab-scoped DNR session `allow` rule + bypass entry so the unmodified original URL opens without looping. Disabling **Open PDFs in Reading Assistant viewer** removes all dynamic rules and skips navigation redirects.
+  - **Limitations**: `file://` PDFs require the user to enable *Allow access to file URLs* in `chrome://extensions`; extensionless URLs without PDF-like path/query hints are not probed on every normal webpage navigation to avoid extra `HEAD` requests.
+
 ## Folder structure
 extension/
   manifest.json

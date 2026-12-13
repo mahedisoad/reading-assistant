@@ -480,6 +480,21 @@ export function SettingsView({ settings, onSave, onClose }: SettingsViewProps) {
 
       <label className="flex items-center justify-between gap-2 rounded-md border border-[var(--ra-border-subtle)] bg-[var(--ra-surface)] p-2.5">
         <span className="text-xs font-medium text-[var(--ra-text-secondary)]">
+          Open PDFs in Reading Assistant viewer
+        </span>
+        <input
+          type="checkbox"
+          data-testid="settings-open-pdfs"
+          checked={draft.openPdfsInViewer ?? true}
+          onChange={(e) =>
+            updateDraft((prev) => ({ ...prev, openPdfsInViewer: e.target.checked }))
+          }
+          className="h-4 w-4 rounded border-[var(--ra-border)]"
+        />
+      </label>
+
+      <label className="flex items-center justify-between gap-2 rounded-md border border-[var(--ra-border-subtle)] bg-[var(--ra-surface)] p-2.5">
+        <span className="text-xs font-medium text-[var(--ra-text-secondary)]">
           Search older messages with AI embeddings (downloads a small model)
         </span>
         <input
